@@ -215,9 +215,73 @@ Se recomienda:
 - **Realizar pruebas en condiciones reales.**  
 - **Considerar mejoras en la conectividad y el almacenamiento de datos** para aumentar la escalabilidad del proyecto.  
 
+# 9. Conclusiones, Retos y Trabajo Futuro
 
-## 5. Referencias  
+## 9.1. Conclusiones
+
+El desarrollo del sistema IoT para la **detección de crecidas de ríos en Colombia** permitió diseñar e implementar una solución basada en **ESP32, sensor de lluvia, sensor ultrasónico y un tablero de control web embebido**. Durante el proceso se lograron los siguientes hitos:
+
+✅ **Monitorización en tiempo real** de la presencia de lluvia y el nivel del agua con una **precisión aceptable**.  
+
+✅ **Notificación inmediata** a través de **alarmas in situ** y el **tablero de control local**, asegurando una **respuesta rápida ante eventos críticos**.  
+
+✅ **Validación de la conectividad del ESP32** en una **WLAN con un alcance de 15 metros**, permitiendo la **visualización de datos en tiempo real** dentro del rango definido.  
+
+✅ **Baja latencia (<1s)** en la detección y transmisión de datos, asegurando **eficiencia en el contexto de alerta temprana**.  
+
+⚠ **Limitaciones Identificadas**:  
+A pesar de estas ventajas, se detectaron **restricciones en la cobertura de red, capacidad de almacenamiento y sensibilidad del sensor de lluvia**, representando **áreas clave para optimización en futuras versiones**.  
+
+---
+
+## 9.2. Retos Presentados Durante el Desarrollo del Proyecto
+
+El desarrollo del prototipo presentó varios **desafíos técnicos y operativos**:
+
+### 🔹 Optimización de Sensores  
+- La calibración del **sensor de lluvia** fue **compleja**, ya que reaccionaba a **alta humedad sin presencia real de lluvia**.  
+- Se requirió ajustar **umbrales y filtros en software** para minimizar **falsas detecciones**.  
+
+### 🔹 Conectividad y Alcance de la WLAN  
+- El **ESP32** tiene un **alcance de red limitado (15m)**, lo que restringe la accesibilidad al **tablero de control**.  
+- Se evaluó la posibilidad de integrar **repetidores de señal** o cambiar a otro **protocolo de comunicación**.  
+
+### 🔹 Limitaciones en el Almacenamiento de Datos  
+- El **ESP32** tiene **memoria interna reducida**, dificultando la **gestión de datos históricos**.  
+- Se analizó la opción de almacenamiento en **tarjeta SD** o **base de datos externa**.  
+
+### 🔹 Pruebas en Entornos Simulados vs. Reales  
+- Las pruebas se realizaron en un **tanque de simulación**, lo que **no refleja con total precisión** las condiciones de un **río con caudal real**.  
+- Se requiere una **validación en campo** para obtener datos **más representativos**.  
+
+---
+
+## 9.3. Trabajo Futuro
+
+Para mejorar la **escalabilidad y precisión** del sistema, se proponen las siguientes **mejoras**:
+
+### ✔ Ampliación de la Conectividad  
+- **Integración de módulos LoRa o NB-IoT** para ampliar la **cobertura de transmisión de datos**.  
+- Evaluación de una **arquitectura híbrida con almacenamiento en la nube** para acceso remoto.  
+
+### ✔ Optimización del Sensor de Lluvia  
+- Implementación de **filtros de software** para reducir **falsas detecciones** por **humedad ambiental**.  
+- Evaluación de sensores alternativos como **sensores ópticos o de conductividad**.  
+
+### ✔ Almacenamiento de Datos  
+- Incorporación de una **tarjeta SD** o una **base de datos local** para gestionar el **historial de eventos**.  
+
+### ✔ Pruebas en Campo  
+- **Despliegue del sistema en una ubicación real** para medir su **rendimiento en condiciones naturales**.  
+- Evaluación de la **resistencia de los componentes** ante **exposición prolongada a la intemperie**.  
+
+---
+
+🚀 **Estas mejoras permitirán incrementar la precis
+
+## 10. Referencias  
 
 [1] IDEAM, "Riesgo por inundaciones en Colombia", Instituto de Hidrología, Meteorología y Estudios Ambientales, 2021.  
 [2] UNGRD, "Análisis de desastres naturales en Colombia: Impacto de las lluvias extremas", Unidad Nacional para la Gestión del Riesgo de Desastres, 2020.  
 [3] A. Rodríguez y J. Pérez, "Aplicaciones del Internet de las Cosas en la detección temprana de desastres naturales", Revista de Tecnología y Sociedad, vol. 15, no. 3, pp. 45-60, 2022.  
+[4] Espressif Systems, “ESP32 Technical Reference Manual”, 2022. [Online]. Available: https://www.espressif.com/. [Accessed: Mar. 2025].
