@@ -165,6 +165,56 @@ Los resultados de la prueba experimental fueron los siguientes:
 
 - **Tiempo de respuesta crítico**:  
   - La **notificación de crecida se generó en menos de un segundo**, lo que cumple con el requisito de **alerta temprana**.  
+# 8. Autoevaluación del Protocolo de Pruebas
+
+La validación del sistema IoT de detección de crecidas de ríos se realizó mediante un **protocolo de pruebas estructurado**, evaluando la **efectividad y confiabilidad** del hardware, software y la conectividad. En esta sección se analiza la adecuación del protocolo utilizado, identificando **fortalezas y posibles mejoras**.
+
+---
+
+## 8.1. Fortalezas del Protocolo de Pruebas
+
+✔ **Cobertura Integral**: Se evaluaron todos los componentes del sistema (**sensores, actuadores, conectividad y servidor web embebido**).  
+
+✔ **Reproducibilidad**: Se diseñaron pruebas con condiciones **controladas** para replicar el comportamiento del sistema en diferentes escenarios.  
+
+✔ **Tiempo de Respuesta Medido**: Se cuantificó la **latencia** en la detección y notificación de eventos, asegurando que el sistema cumpla con los requisitos de **alerta temprana**.  
+
+✔ **Pruebas en Diferentes Ambientes**: Se realizaron pruebas en entornos con **distintas condiciones de humedad y lluvia**, evaluando la **sensibilidad del sensor de lluvia** y la estabilidad de la **conectividad WLAN**.  
+
+✔ **Carga del Servidor Web Embebido**: Se verificó el **rendimiento del tablero de control**, garantizando una **visualización fluida en tiempo real**.  
+
+---
+
+## 8.2. Limitaciones y Oportunidades de Mejora
+
+❌ **Cobertura WLAN Reducida**  
+- **Problema**: La prueba de conectividad mostró un alcance limitado de **15 metros**, lo cual puede restringir la accesibilidad al **tablero de control** en zonas más amplias.  
+- **Posible mejora**: Evaluar la integración de un **repetidor de señal Wi-Fi** o el uso de **protocolos de comunicación alternativos** para ampliar el rango.  
+
+❌ **Sensibilidad del Sensor de Lluvia**  
+- **Problema**: Se detectó una **ligera sensibilidad excesiva** en ambientes con **alta humedad sin lluvia real**.  
+- **Posible mejora**: Implementar un **filtrado de datos en el software** para reducir **falsas detecciones**.  
+
+❌ **Capacidad de Almacenamiento del ESP32**  
+- **Problema**: La memoria interna del microcontrolador es **limitada** para almacenar **datos históricos prolongados**.  
+- **Posible mejora**: Implementar **almacenamiento externo** mediante una **tarjeta SD** o una **base de datos local en otro dispositivo**.  
+
+❌ **Condiciones de Prueba en Entorno Real**  
+- **Problema**: Aunque el sistema fue probado en **condiciones controladas**, no se ha validado en un **entorno real con flujo de río y eventos climáticos extremos**.  
+- **Posible mejora**: Implementar una fase de **pruebas en campo** con sensores instalados en una **ubicación real** y supervisión prolongada.  
+
+---
+
+## 8.3. Conclusiones
+
+El protocolo de pruebas permitió validar la **funcionalidad del sistema** y detectar **mejoras clave** para optimizar su rendimiento.  
+
+✅ **A pesar de algunas limitaciones, el sistema cumplió con los requerimientos de detección y notificación en tiempo real, demostrando su viabilidad para la monitorización de crecidas en ríos.**  
+
+Se recomienda:  
+- **Realizar pruebas en condiciones reales.**  
+- **Considerar mejoras en la conectividad y el almacenamiento de datos** para aumentar la escalabilidad del proyecto.  
+
 
 ## 5. Referencias  
 
