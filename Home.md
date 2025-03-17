@@ -61,6 +61,48 @@ El desarrollo del sistema enfrenta diversas restricciones que deben considerarse
 - **Tiempo de respuesta en emergencias**: El sistema debe garantizar una **detección y notificación rápida** para activar medidas preventivas oportunamente.  
 - **Tiempo de desarrollo**: La solución debe ser **implementada en un tiempo razonable** sin comprometer la calidad del monitoreo.  
 
+# 6. Arquitectura Propuesta
+
+El sistema IoT para la detección de crecidas de ríos está diseñado con una **arquitectura distribuida y de baja latencia**, permitiendo la monitorización en tiempo real a través de un **servidor web embebido en un ESP32**. Se compone de tres capas principales:
+
+- **Capa de Sensado**: Incluye los **sensores de nivel de agua y precipitación** que capturan datos físicos del entorno.  
+- **Capa de Procesamiento**: Gestionada por el **ESP32**, que ejecuta algoritmos de detección de eventos críticos y alberga el **servidor web embebido** para la visualización de datos.  
+- **Capa de Visualización y Notificación**: Conformada por el **tablero de control accesible desde la WLAN local** y un **sistema de alertas in situ** (alarma sonora/visual).  
+
+---
+
+## 6.1. Limitaciones de Diseño
+
+A pesar de las ventajas del sistema, se deben considerar ciertas **limitaciones inherentes al diseño**:
+
+- **Capacidad de almacenamiento**: El ESP32 tiene una **memoria limitada**, lo que restringe la cantidad de datos históricos que pueden almacenarse localmente.  
+- **Rendimiento del servidor embebido**: Al alojar el tablero de control dentro del ESP32, el **número de conexiones simultáneas** y la **carga de procesamiento** deben ser optimizados.  
+- **Fiabilidad de la conexión Wi-Fi**: El sistema depende de la estabilidad de la **WLAN proporcionada por la alcaldía**, lo que podría afectar la accesibilidad en ciertos momentos.  
+- **Resistencia ambiental**: Los sensores deben ser **protegidos contra lluvia intensa, corrosión y acumulación de sedimentos** para evitar mediciones erróneas.  
+
+---
+
+## 6.2. Criterios de Diseño
+
+Para garantizar la **eficiencia y efectividad** del sistema, se han establecido los siguientes **criterios de diseño**:
+
+- **Baja latencia**: La detección de crecidas y la notificación deben ocurrir **en tiempo real** para permitir respuestas oportunas.  
+- **Autonomía energética**: Se debe **minimizar el consumo de energía** para permitir el uso de fuentes autónomas como **paneles solares o baterías**.  
+- **Interfaz accesible**: El **tablero de control** debe ser **intuitivo y accesible** desde dispositivos móviles y PC dentro de la WLAN.  
+- **Manejo de interrupciones**: La medición debe ejecutarse en un **ISR o un hilo separado del principal**, evitando bloqueos en la ejecución del sistema.  
+- **Modularidad**: El sistema debe ser **escalable**, permitiendo la integración de **nuevos sensores o nodos ESP32** en caso de expansión.  
+
+---
+
+## 6.3. Estándares de Diseño Utilizados
+
+El desarrollo del sistema se basa en **estándares reconocidos** para garantizar su **compatibilidad y fiabilidad**:
+
+- **IEEE 802.11 (Wi-Fi)**: Para la **conectividad del ESP32** dentro de la WLAN local.  
+- **IEEE 754**: Para la **representación numérica** de los datos de los sensores en punto flotante.  
+- **ISO/IEC 25010**: Aplicado en el diseño de la **interfaz del tablero de control** para garantizar **usabilidad y eficiencia**.  
+- **IEC 60529**: Considerado en la **selección de sensores resistentes al agua** (**IP67 o superior**).  
+- **ISO 22320**: Relacionado con la **gestión de emergencias**, asegurando que las **alertas sean comprensibles y accionables** para las autoridades locales.  
 
 ## 5. Referencias  
 
