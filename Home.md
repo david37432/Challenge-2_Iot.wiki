@@ -26,6 +26,41 @@ La documentación del proyecto se organizará en los siguientes apartados:
 - **Desarrollo e Implementación**: Programación del ESP32, gestión de hilos para la medición de variables y visualización de datos en el tablero de control.  
 - **Pruebas y Validación**: Evaluación del sistema en un entorno controlado y análisis de resultados.  
 - **Conclusiones y Trabajo Futuro**: Discusión sobre la efectividad del sistema y posibles mejoras.  
+# 5. Solución Propuesta
+
+La solución propuesta consiste en un sistema IoT basado en un ESP32 que mide en tiempo real el nivel del agua y la precipitación, almacenando y visualizando los datos en un tablero de control alojado en un servidor web embebido dentro del microcontrolador.  
+
+Además, se implementará una alarma física para notificaciones **in situ**.
+
+## 5.1. Restricciones de Diseño Identificadas
+El desarrollo del sistema enfrenta diversas restricciones que deben considerarse en el diseño e implementación. Estas restricciones se agrupan en los siguientes aspectos:
+
+### a) Técnicas
+- **Selección de sensores**: Debe garantizarse la precisión en la medición del nivel del agua y la precipitación con sensores compatibles con el ESP32, tales como el sensor ultrasónico **HC-SR04** o el sensor de nivel de agua **YF-S201**.  
+- **Gestión de hilos de ejecución**: La medición de datos debe ejecutarse en un **ISR** o un hilo separado del principal, evitando bloqueos en la ejecución del sistema.  
+- **Almacenamiento y visualización de datos**: El servidor web embebido en el ESP32 debe manejar la visualización de datos **sin depender de servicios en la nube ni protocolos como MQTT**.  
+- **Conectividad**: El sistema debe operar dentro de una **WLAN local sin acceso a internet**, lo que limita la integración con bases de datos externas.  
+
+### b) Económicas
+- **Costo de hardware**: Se debe priorizar el uso de sensores y microcontroladores **de bajo costo sin comprometer la calidad de medición**.  
+- **Fuente de alimentación**: El sistema debe ser **energéticamente eficiente**, ya que podría depender de **baterías o paneles solares** en zonas rurales.  
+
+### c) Regulatorias
+- **Espectro de comunicación**: Se debe asegurar el **cumplimiento de normativas locales** sobre el uso del espectro de radiofrecuencia para la conectividad Wi-Fi del ESP32.  
+- **Ubicación del sistema**: La instalación de sensores en cuerpos de agua puede requerir **permisos de entidades ambientales o gubernamentales**.  
+
+### d) Espacio y Entorno de Operación
+- **Condiciones ambientales adversas**: Los sensores deben ser resistentes a **humedad, lluvia intensa y variaciones de temperatura**.  
+- **Disponibilidad de infraestructura**: En zonas rurales puede haber **limitaciones en el acceso a redes eléctricas estables**, lo que influye en la elección de fuentes de energía alternativas.  
+
+### e) Escalabilidad
+- **Expansión del sistema**: Debe ser posible agregar más sensores o módulos ESP32 en caso de que el monitoreo se **amplíe a otras regiones**.  
+- **Capacidad del servidor embebido**: El ESP32 tiene **memoria y capacidad de procesamiento limitadas**, lo que restringe la cantidad de datos históricos que pueden almacenarse y visualizarse en el tablero de control.  
+
+### f) Temporales
+- **Tiempo de respuesta en emergencias**: El sistema debe garantizar una **detección y notificación rápida** para activar medidas preventivas oportunamente.  
+- **Tiempo de desarrollo**: La solución debe ser **implementada en un tiempo razonable** sin comprometer la calidad del monitoreo.  
+
 
 ## 5. Referencias  
 
