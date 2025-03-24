@@ -95,7 +95,8 @@ Para garantizar la **eficiencia y efectividad** del sistema, se han establecido 
 ---
 ## diagrama UML 
 
-![UMLbloquesSegundaEntrega](https://github.com/user-attachments/assets/f0c5380a-fbc7-4852-8d34-b452e1dd7289)
+![UMLsegundaEntrega drawio](https://github.com/user-attachments/assets/87d98629-c613-4044-810f-69010046f71a)
+
 ## Diagrama de componentes 
 ![DiagramaComponentesSegundaEntrega](https://github.com/user-attachments/assets/629955ca-ea8c-4c51-9421-ab0e599f18d9)
 
