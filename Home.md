@@ -287,6 +287,7 @@ Para mejorar la **escalabilidad y precisión** del sistema, se proponen las sigu
 [3] A. Rodríguez y J. Pérez, "Aplicaciones del Internet de las Cosas en la detección temprana de desastres naturales", Revista de Tecnología y Sociedad, vol. 15, no. 3, pp. 45-60, 2022.  
 [4] Espressif Systems, “ESP32 Technical Reference Manual”, 2022. [Online]. Available: https://www.espressif.com/. [Accessed: Mar. 2025].
  ## 11. Anexos 
+### 11.1 Codigo Utilizado 
 ```cpp
 #include <WiFi.h>
 #include <WebServer.h>
@@ -500,3 +501,5 @@ void setup() {
 void loop() {
     server.handleClient(); //
 }
+### 11.2 Repartimiento de Roles 
+[Diseño en Canva](https://www.canva.com/design/DAGiThDCK04/XD4tOGMC7qhHAoU8QwvT3g/edit?utm_content=DAGiThDCK04&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
