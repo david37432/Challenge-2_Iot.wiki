@@ -286,3 +286,216 @@ Para mejorar la **escalabilidad y precisión** del sistema, se proponen las sigu
 [2] UNGRD, "Análisis de desastres naturales en Colombia: Impacto de las lluvias extremas", Unidad Nacional para la Gestión del Riesgo de Desastres, 2020.  
 [3] A. Rodríguez y J. Pérez, "Aplicaciones del Internet de las Cosas en la detección temprana de desastres naturales", Revista de Tecnología y Sociedad, vol. 15, no. 3, pp. 45-60, 2022.  
 [4] Espressif Systems, “ESP32 Technical Reference Manual”, 2022. [Online]. Available: https://www.espressif.com/. [Accessed: Mar. 2025].
+ ## 11. Anexos 
+#include <WiFi.h>
+#include <WebServer.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// Configuración de red WiFi
+const char* ssid = "";
+const char* password = "";
+
+// Inicialización del servidor web
+WebServer server(80);
+
+// Dirección I2C de la pantalla LCD
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Definición de pines para sensores y actuadores
+const int trigPin = 5;
+const int echoPin = 18;
+const int sensorAnalogPin = 35;
+const int sensorDigitalPin = 34;
+const int buzzerPin = 25;
+
+// Parámetros ajustados
+const int umbralLluvia = 2000; // Ajuste basado en datos invertidos
+const int umbralCrecida = 13;  // Umbral para activar la alarma
+
+// Variables compartidas entre tareas
+volatile int distancia = 0;
+volatile int sensorAnalogValue = 0;
+volatile int sensorDigitalValue = 0;
+volatile bool alarma = false;
+volatile bool llueve = false;
+
+// Función para medir la distancia con el sensor ultrasónico
+int medirDistancia() {
+    digitalWrite(trigPin, LOW);
+    delayMicroseconds(2);
+    digitalWrite(trigPin, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigPin, LOW);
+    long duration = pulseIn(echoPin, HIGH);
+    return duration * 0.034 / 2; // Conversión a cm
+}
+
+// Función para leer el valor promedio del sensor analógico
+int leerSensorAnalogicoPromedio(int pin) {
+    int suma = 0;
+    for (int i = 0; i < 10; i++) {
+        suma += analogRead(pin);
+        delay(10); // Pequeño retardo entre lecturas
+    }
+    return suma / 10; // Valor promedio
+}
+
+// Tarea para realizar las mediciones
+void tareaMediciones(void* parameter) {
+    for (;;) {
+        sensorAnalogValue = leerSensorAnalogicoPromedio(sensorAnalogPin);
+        sensorDigitalValue = digitalRead(sensorDigitalPin);
+
+        // Determinar si está lloviendo
+        llueve = (sensorAnalogValue < umbralLluvia || sensorDigitalValue == 0);
+
+        // Calcular distancia
+        distancia = medirDistancia();
+
+        // Determinar si la alarma debe activarse
+        alarma = llueve && (distancia > 0 && distancia < umbralCrecida);
+
+        // Mostrar valores en la consola
+        Serial.print("Lluvia (Analog): ");
+        Serial.print(sensorAnalogValue);
+        Serial.print(" | Lluvia (Digital): ");
+        Serial.print(sensorDigitalValue);
+        Serial.print(" | Llueve: ");
+        Serial.print(llueve ? "SI" : "NO");
+        Serial.print(" | Distancia: ");
+        Serial.print(distancia);
+        Serial.print(" cm | Alarma: ");
+        Serial.println(alarma ? "ACTIVADA" : "DESACTIVADA");
+
+        delay(1000); // Esperar un segundo entre actualizaciones
+    }
+}
+
+// Tarea para actualizar la pantalla LCD
+void tareaLCD(void* parameter) {
+    for (;;) {
+        lcd.clear();
+        if (llueve) {
+            lcd.setCursor(0, 0);
+            lcd.print("Esta lloviendo");
+            lcd.setCursor(0, 1);
+            lcd.print("Dist rio: ");
+            lcd.print(distancia);
+            lcd.print(" m");
+
+            if (alarma) {
+                lcd.clear();
+                lcd.setCursor(0, 0);
+                lcd.print("ALERTA! Crecida");
+                lcd.setCursor(0, 1);
+                lcd.print("en el rio!");
+                tone(buzzerPin, 1000);
+                delay(500);
+                noTone(buzzerPin);
+            } else {
+                noTone(buzzerPin);
+            }
+        } else {
+            lcd.setCursor(0, 0);
+            lcd.print("No esta");
+            lcd.setCursor(0, 1);
+            lcd.print("lloviendo :)");
+            noTone(buzzerPin);
+        }
+        delay(1000); // Actualización cada segundo
+    }
+}
+
+void setup() {
+    Serial.begin(115200);
+
+    // Configurar conexión WiFi
+    WiFi.begin(ssid, password);
+    while (WiFi.status() != WL_CONNECTED) {
+        delay(500);
+        Serial.print(".");
+    }
+    Serial.println("\nConectado a WiFi 🛜");
+    Serial.print("IP local: ");
+    Serial.println(WiFi.localIP());
+
+    // Configuración del servidor web
+    server.on("/", []() {
+        String html = "<html><head><style>";
+        html += "body { font-family: Arial; text-align: center; background-color: #f4f4f4; }";
+        html += "#container { transition: background-color 0.5s; padding: 20px; border-radius: 10px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); background-color: white; }";
+        html += "canvas { max-width: 100%; }";
+        html += "</style></head><body>";
+        html += "<div id='container'>";
+        html += "<h2>Monitor de Crecidas</h2>";
+        html += "<p>Distancia del rio: <span id='distancia'>Cargando...</span></p>";
+        html += "<p>Estado de lluvia: <span id='lluviaEstado'>Cargando...</span></p>";
+        html += "<canvas id='graficoDistancia'></canvas>";
+        html += "<canvas id='graficoLluvia'></canvas>";
+        html += "<canvas id='graficoAlarma'></canvas>";
+        html += "</div>";
+        html += "<script src='https://cdn.jsdelivr.net/npm/chart.js'></script>";
+        html += "<script>";
+        html += "let chartDistancia = new Chart(document.getElementById('graficoDistancia').getContext('2d'), {";
+        html += "type: 'line', data: { labels: [], datasets: [{ label: 'Distancia (m)', data: [], borderColor: 'blue', fill: false }] }, options: { responsive: true }";
+        html += "});";
+        html += "let chartLluvia = new Chart(document.getElementById('graficoLluvia').getContext('2d'), {";
+        html += "type: 'line', data: { labels: [], datasets: [{ label: 'Nivel de lluvia (Invertido)', data: [], borderColor: 'green', fill: false }] }, options: { responsive: true }";
+        html += "});";
+        html += "let chartAlarma = new Chart(document.getElementById('graficoAlarma').getContext('2d'), {";
+        html += "type: 'doughnut', data: { labels: ['Activada', 'Desactivada'], datasets: [{ data: [0, 1], backgroundColor: ['#FF0000', '#00FF00'] }] }, options: { responsive: true, cutout: '70%' }";
+        html += "});";
+        html += "setInterval(() => {";
+        html += "fetch('/datos').then(res => res.json()).then(data => {";
+        html += "document.getElementById('distancia').innerText = data.distancia + ' m';";
+        html += "document.getElementById('lluviaEstado').innerText = data.estadoLluvia;";
+        html += "chartDistancia.data.labels.push(new Date().toLocaleTimeString());";
+        html += "chartDistancia.data.datasets[0].data.push(data.distancia);";
+        html += "chartDistancia.update();";
+        html += "chartLluvia.data.labels.push(new Date().toLocaleTimeString());";
+        html += "chartLluvia.data.datasets[0].data.push(4000 - data.lluvia);"; // Invertir valores
+        html += "chartLluvia.update();";
+        html += "chartAlarma.data.datasets[0].data = data.alarma ? [1, 0] : [0, 1];";
+        html += "chartAlarma.update();";
+        html += "document.getElementById('container').style.backgroundColor = data.alarma ? '#ffcccc' : 'white';"; // Fondo dinámico
+        html += "});";
+        html += "}, 1000);";
+        html += "</script></body></html>";
+        server.send(200, "text/html", html);
+    });
+
+    server.on("/datos", []() {
+        String json = "{";
+        json += "\"distancia\":" + String(distancia) + ",";
+        json += "\"lluvia\":" + String(sensorAnalogValue) + ",";
+        json += "\"estadoLluvia\":\"" + String(llueve ? "Lloviendo" : "No llueve") + "\",";
+        json += "\"alarma\":" + String(alarma);
+        json += "}";
+        server.send(200, "application/json", json);
+    });
+
+    server.begin(); // Inicia el servidor web
+
+    // Configuración de pines
+    pinMode(trigPin, OUTPUT);
+    pinMode(echoPin, INPUT);
+    pinMode(sensorAnalogPin, INPUT);
+    pinMode(sensorDigitalPin, INPUT);
+    pinMode(buzzerPin, OUTPUT);
+
+    // Inicialización de la pantalla LCD
+    lcd.init();
+    lcd.backlight();
+    lcd.print("Inicializando...");
+    delay(1000);
+    lcd.clear();
+
+    // Crear tareas con FreeRTOS
+    xTaskCreate(tareaMediciones, "Mediciones", 10000, NULL, 1, NULL);
+    xTaskCreate(tareaLCD, "LCD Update", 10000, NULL, 1, NULL);
+}
+
+void loop() {
+    server.handleClient(); //
+}
