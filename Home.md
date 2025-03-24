@@ -503,5 +503,5 @@ void loop() {
 }
 ```
 ### 11.2 Repartimiento de Roles 
-[Diseño en Canva](https://www.canva.com/design/DAGiThDCK04/XD4tOGMC7qhHAoU8QwvT3g/edit?utm_content=DAGiThDCK04&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
+[ROLES](https://www.canva.com/design/DAGiThDCK04/XD4tOGMC7qhHAoU8QwvT3g/edit?utm_content=DAGiThDCK04&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
 
